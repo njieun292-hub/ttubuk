@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뚜벅</title>
+
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#172033;background:#fff}
+#app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
+header{height:76px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:#fff;z-index:500}
+header h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-1px}
+#settings{position:absolute;right:18px;top:15px;width:46px;height:46px;border:3px solid #172033;border-radius:50%;background:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer}
+#map{flex:1;min-height:0;background:#e8edf2;z-index:1}
+#bottom{position:absolute;z-index:400;left:14px;right:14px;bottom:max(18px,env(safe-area-inset-bottom));height:120px;border:3px solid #172033;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;box-shadow:0 4px 18px #17203318}
+.light{width:76px;height:76px;border:9px solid;border-radius:50%;background:#fff;cursor:pointer;transition:transform .12s}
+.light:active{transform:scale(.94)}.red{border-color:#ff1717}.yellow{border-color:#f4e900}.green{border-color:#00d52a}
+#mapTip{position:absolute;z-index:350;top:86px;left:50%;transform:translateX(-50%);background:#ffffffeb;border-radius:22px;padding:8px 14px;font-size:13px;box-shadow:0 2px 12px #17203320;white-space:nowrap}
+#modalShade{display:none;position:absolute;inset:0;background:#0006;z-index:1000;align-items:center;justify-content:center;padding:18px}
+#modalShade.show{display:flex}
+.modal{width:min(440px,100%);background:white;border-radius:18px;padding:20px;box-shadow:0 12px 40px #0003;max-height:88%;overflow:auto}
+.modal h2{font-size:21px;margin:0 0 5px}.desc{font-size:13px;color:#667085;margin-bottom:14px;line-height:1.5}
+label{display:block;font-size:13px;font-weight:700;margin:11px 0 5px}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns{display:flex;gap:8px;margin-top:17px}.btns button{flex:1;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
+.primary{background:#1769c2;color:#fff}.cancel{background:#edf1f6;color:#26364d}
+#settingsPanel{display:none;position:absolute;right:14px;top:68px;z-index:900;background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:14px;width:230px;box-shadow:0 5px 20px #0002;font-size:13px}
+#settingsPanel.show{display:block}
+#savedList{margin-top:12px;max-height:150px;overflow:auto}.saved{font-size:12px;border-top:1px solid #e7ebf0;padding:8px 0;display:flex;justify-content:space-between;gap:8px}
+.small{font-size:11px;color:#697586}.delete{border:0;background:#fff0f0;color:#b42318;border-radius:6px;padding:4px 7px}
+
+@media(min-width:700px){#bottom{left:50%;right:auto;transform:translateX(-50%);width:520px}.light{width:82px;height:82px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>〈 지도 〉</h1><button id="settings" aria-label="설정">⚙</button></header>
+<div id="map"></div>
+<div id="mapTip">지도를 한 번 눌러 신호등 등록하기</div>
+<div id="bottom" aria-label="신호등 상태 표시">
+ <button class="light red" title="빨간불 닫기" aria-label="빨간불"></button>
+ <button class="light yellow" title="신호 정보 등록" aria-label="신호 정보 등록" id="yellowLight"></button>
+ <button class="light green" title="초록불" aria-label="초록불"></button>
+</div>
+<div id="settingsPanel">
+ <strong>설정</strong>
+ <p>등록한 신호등은 이 브라우저에 저장됩니다.</p>
+ <div id="savedList"></div>
+</div>
+<div id="modalShade">
+ <div class="modal">
+  <h2>신호등 등록하기</h2>
+  <div class="desc">지도에서 선택한 위치에 신호등 정보를 등록합니다.</div>
+  <form id="form">
+   <label for="name">신호등 이름 또는 위치</label>
+   <input id="name" placeholder="예: 학교 앞 횡단보도" required>
+   <div class="grid">
+    <div><label for="red">빨간불(초)</label><input id="red" type="number" min="1" max="600" value="60" required></div>
+    <div><label for="green">초록불(초)</label><input id="green" type="number" min="1" max="600" value="30" required></div>
+   </div>
+   <label for="phase">기준 시각에 막 시작된 신호</label>
+   <select id="phase"><option value="red">빨간불</option><option value="green">초록불</option></select>
+   <label for="reference">기준 시각</label>
+   <input id="reference" type="datetime-local" step="1" required>
+   <div class="desc" style="margin:10px 0 0">기준 시각은 해당 신호가 막 시작된 순간이어야 합니다. 계산 결과는 예상 시간이며 실제 신호와 다를 수 있습니다.</div>
+   <div class="btns"><button type="button" class="cancel" id="close">취소</button><button type="submit" class="primary">등록하기</button></div>
+  </form>
+ </div>
+</div>
+</div>
+<script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=3c722f6fa66a8a6a03eae7662566fd7d"></script>
+<script>
+const mapContainer=document.getElementById('map');
+const map=new kakao.maps.Map(mapContainer,{center:new kakao.maps.LatLng(35.566,126.871),level:4});
+map.setDraggable(true);map.setZoomable(true);
+const $=id=>document.getElementById(id);let chosen=null,pendingMarker=null,markers={};
+function localNow(){const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+$('reference').value=localNow();
+function list(){try{return JSON.parse(localStorage.getItem('ttubuk_signals')||'[]')}catch(e){return[]}}
+function store(a){localStorage.setItem('ttubuk_signals',JSON.stringify(a))}
+function estimate(s){const c=s.red+s.green,dt=(Date.now()-s.ref)/1000,pos=((dt%c)+c)%c;let redPhase,remaining;if(s.phase==='red'){redPhase=pos<s.red;remaining=redPhase?s.red-pos:c-pos}else{redPhase=pos>=s.green;remaining=redPhase?s.red-(pos-s.green):s.green-pos}return{redPhase,remaining:Math.max(0,Math.ceil(remaining))}}
+function showModal(latlng){chosen={lat:latlng.getLat(),lng:latlng.getLng()};$('reference').value=localNow();$('modalShade').classList.add('show');$('name').focus()}
+kakao.maps.event.addListener(map,'click',e=>showModal(e.latLng));
+$('yellowLight').onclick=()=>{if(chosen){$('modalShade').classList.add('show')}else{alert('먼저 지도에서 신호등 위치를 눌러 주세요.')}};
+$('close').onclick=()=>$('modalShade').classList.remove('show');
+$('modalShade').addEventListener('click',e=>{if(e.target===$('modalShade'))$('modalShade').classList.remove('show')});
+$('form').onsubmit=e=>{e.preventDefault();if(!chosen)return;const s={id:String(Date.now()),name:$('name').value.trim(),lat:chosen.lat,lng:chosen.lng,red:+$('red').value,green:+$('green').value,phase:$('phase').value,ref:new Date($('reference').value).getTime()};if(!s.name||!Number.isFinite(s.ref)||s.red<1||s.green<1)return;const a=list();a.push(s);store(a);$('modalShade').classList.remove('show');$('name').value='';chosen=null;draw()};
+function draw(){Object.values(markers).forEach(m=>m.setMap(null));markers={};list().forEach(s=>{const m=new kakao.maps.Marker({position:new kakao.maps.LatLng(s.lat,s.lng),map});markers[s.id]=m;const info=new kakao.maps.InfoWindow({content:`<div style=\"padding:9px 12px;font-size:13px;white-space:nowrap\"><b>${s.name}</b><br>${estimate(s).redPhase?'초록불까지':'초록불 진행 중'} ${estimate(s).remaining}초<br><small>계산 예상값</small></div>`});kakao.maps.event.addListener(m,'click',()=>info.open(map,m));m._ttubukInfo=info;});const box=$('savedList');box.innerHTML='';list().forEach(s=>{const d=document.createElement('div');d.className='saved';const t=document.createElement('span');t.textContent=s.name;const b=document.createElement('button');b.className='delete';b.textContent='삭제';b.onclick=()=>{store(list().filter(v=>v.id!==s.id));draw()};d.append(t,b);box.append(d)});if(!box.children.length)box.textContent='등록된 신호등이 없습니다.'}
+$('settings').onclick=()=>$('settingsPanel').classList.toggle('show');
+draw();setInterval(()=>{Object.entries(markers).forEach(([id,m])=>{const s=list().find(v=>v.id===id);if(!s)return;const x=estimate(s);if(m._ttubukInfo){m._ttubukInfo.setContent(`<div style=\"padding:9px 12px;font-size:13px;white-space:nowrap\"><b>${s.name}</b><br>${x.redPhase?'초록불까지':'초록불 진행 중'} ${x.remaining}초<br><small>계산 예상값</small></div>`)}})},1000);
+</script>
+</body></html>
