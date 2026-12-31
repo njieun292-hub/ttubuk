@@ -498,6 +498,8 @@ function init(){
  });
 
  loadData();
+ setInterval(loadData, 15000);
+ 
  setInterval(()=>{
   Object.values(markers).forEach(marker=>{
    const s = lights.find(v=>v.id===marker._ttubukId);
