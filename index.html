@@ -43,6 +43,52 @@ input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;
 #crossMode.active{background:#172033}
 .crosswalk{border:1px solid #17203355;cursor:pointer;box-shadow:0 1px 5px #0003}
 #status{font-size:12px;color:#667085;margin-top:8px;line-height:1.5}
+ 
+/* 횡단보도 회전 미리보기 */
+#crossEditor{
+  height:180px;
+  margin:14px 0;
+  border:1px solid #dbe2ea;
+  border-radius:12px;
+  background:#f1f4f8;
+  position:relative;
+  overflow:hidden;
+  touch-action:none;
+}
+#crossPreview{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:130px;
+  height:34px;
+  transform:translate(-50%,-50%);
+  background:repeating-linear-gradient(
+    90deg,
+    #fff 0 9px,
+    transparent 9px 15px
+  );
+  border:1px solid #667085;
+  box-shadow:0 2px 5px #0002;
+  pointer-events:none;
+}
+#rotateHandle{
+  position:absolute;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:#1769c2;
+  border:3px solid white;
+  box-shadow:0 2px 7px #0004;
+  transform:translate(-50%,-50%);
+  left:50%;
+  top:20px;
+  cursor:grab;
+  touch-action:none;
+  z-index:2;
+}
+#rotateHandle:active{cursor:grabbing}
+#crossAngle{background:#fff}
+
 @media(min-width:700px){
  #bottom{left:50%;right:auto;transform:translateX(-50%);width:520px}
  .light{width:82px;height:82px}
@@ -112,6 +158,15 @@ input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;
     <div><label for="crossHeight">세로 길이(px)</label><input id="crossHeight" type="number" min="10" max="150" value="30" required></div>
    </div>
 
+   
+<div id="crossEditor">
+  <div id="crossPreview"></div>
+  <div id="rotateHandle" title="드래그해서 회전"></div>
+</div>
+<div class="desc" style="text-align:center">
+  파란색 손잡이를 움직여 횡단보도 방향을 맞춰 주세요.
+</div>
+   
    <div class="grid">
     <div><label for="crossAngle">회전 각도(도)</label><input id="crossAngle" type="number" min="-180" max="180" value="0" required></div>
     <div><label for="crossGap">줄무늬 간격(px)</label><input id="crossGap" type="number" min="2" max="30" value="7" required></div>
@@ -219,6 +274,7 @@ function openModal(type, position, item=null){
   $('crossAngle').value = item ? item.angle_deg : 0;
   $('crossGap').value = item ? item.stripe_gap : 7;
   $('crossColor').value = item ? item.stripe_color : '#ffffff';
+  updateCrossPreview();
  }
  modal.classList.add('show');
 }
@@ -228,6 +284,68 @@ function localDateTime(value){
  const p = n => String(n).padStart(2,'0');
  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
+
+function updateCrossPreview(){
+ const angle = Number($('crossAngle').value) || 0;
+ const width = Number($('crossWidth').value) || 90;
+ const height = Number($('crossHeight').value) || 30;
+ const gap = Number($('crossGap').value) || 7;
+ const color = $('crossColor').value;
+
+ const preview = $('crossPreview');
+ preview.style.width = Math.min(250,Math.max(40,width)) + 'px';
+ preview.style.height = Math.min(100,Math.max(15,height)) + 'px';
+ const stripe = Math.max(2,Math.floor(width/12));
+
+ preview.style.background =
+  `repeating-linear-gradient(90deg,${color} 0 ${stripe}px,transparent ${stripe}px ${stripe+gap}px)`;
+
+ preview.style.transform =
+  `translate(-50%,-50%) rotate(${angle}deg)`;
+
+ const handle = $('rotateHandle');
+ const stage = $('crossEditor');
+ const radius = 65;
+ const rad = angle * Math.PI / 180;
+
+ handle.style.left = (stage.clientWidth/2 + Math.sin(rad)*radius) + 'px';
+ handle.style.top = (stage.clientHeight/2 - Math.cos(rad)*radius) + 'px';
+}
+
+let rotatingCross = false;
+
+$('rotateHandle').addEventListener('pointerdown',e=>{
+ rotatingCross = true;
+ $('rotateHandle').setPointerCapture(e.pointerId);
+ e.preventDefault();
+});
+
+$('rotateHandle').addEventListener('pointermove',e=>{
+ if(!rotatingCross) return;
+
+ const rect = $('crossEditor').getBoundingClientRect();
+ const cx = rect.left + rect.width/2;
+ const cy = rect.top + rect.height/2;
+
+ let angle = Math.atan2(e.clientX-cx,cy-e.clientY)*180/Math.PI;
+ angle = Math.round(angle);
+
+ $('crossAngle').value = Math.max(-180,Math.min(180,angle));
+ updateCrossPreview();
+});
+
+$('rotateHandle').addEventListener('pointerup',()=>{
+ rotatingCross = false;
+});
+
+$('rotateHandle').addEventListener('pointercancel',()=>{
+ rotatingCross = false;
+});
+
+['crossAngle','crossWidth','crossHeight','crossGap','crossColor']
+.forEach(id=>{
+ $(id).addEventListener('input',updateCrossPreview);
+});
 
 function closeModal(){
  modal.classList.remove('show');
