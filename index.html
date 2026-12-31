@@ -4,647 +4,384 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>뚜벅</title>
-
 <style>
+/* 피그마 디자인이 나오면 색은 여기서, 캐릭터는 ttubeogi.png 파일로 바꾸기 */
+:root{--ink:#172033;--blue:#1769c2;--red:#ff1717;--yellow:#f4e900;--green:#00d52a}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#172033;background:#fff}
-#app{height:100%;display:flex;flex-direction:column;position:relative;overflow:hidden}
-header{height:76px;flex:none;display:flex;align-items:center;justify-content:center;position:relative;background:#fff;z-index:500}
-header h1{font-size:27px;margin:0;font-weight:800;letter-spacing:-1px}
-#settings{position:absolute;right:18px;top:15px;width:46px;height:46px;border:3px solid #172033;border-radius:50%;background:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer}
-#map{flex:1;min-height:0;background:#e8edf2;z-index:1}
-#bottom{position:absolute;z-index:400;left:14px;right:14px;bottom:max(18px,env(safe-area-inset-bottom));height:120px;border:3px solid #172033;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:space-evenly;box-shadow:0 4px 18px #17203318}
-.light{width:76px;height:76px;border:9px solid;border-radius:50%;background:#fff;cursor:pointer;transition:transform .12s}
-.light:active{transform:scale(.94)}
-.red{border-color:#ff1717}.yellow{border-color:#f4e900}.green{border-color:#00d52a}
-#mapTip{position:absolute;z-index:350;top:86px;left:50%;transform:translateX(-50%);background:#ffffffeb;border-radius:22px;padding:8px 14px;font-size:13px;box-shadow:0 2px 12px #17203320;white-space:nowrap;pointer-events:none}
-#modalShade{display:none;position:absolute;inset:0;background:#0006;z-index:1000;align-items:center;justify-content:center;padding:18px}
-#modalShade.show{display:flex}
-.modal{width:min(440px,100%);background:white;border-radius:18px;padding:20px;box-shadow:0 12px 40px #0003;max-height:88%;overflow:auto}
-.modal h2{font-size:21px;margin:0 0 5px}
-.desc{font-size:13px;color:#667085;margin-bottom:14px;line-height:1.5}
-label{display:block;font-size:13px;font-weight:700;margin:11px 0 5px}
-input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btns{display:flex;gap:8px;margin-top:17px}
-.btns button{flex:1;padding:12px;border:0;border-radius:10px;font:inherit;font-weight:750;cursor:pointer}
-.primary{background:#1769c2;color:#fff}
-.cancel{background:#edf1f6;color:#26364d}
-#settingsPanel{display:none;position:absolute;right:14px;top:68px;z-index:900;background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:14px;width:min(310px,calc(100% - 28px));box-shadow:0 5px 20px #0002;font-size:13px;max-height:75%;overflow:auto}
-#settingsPanel.show{display:block}
-#savedList{margin-top:12px;max-height:320px;overflow:auto}
-.saved{font-size:12px;border-top:1px solid #e7ebf0;padding:9px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.saved span{min-width:0;overflow-wrap:anywhere}
-.savedActions{display:flex;gap:5px;flex:none}
-.delete,.edit{border:0;border-radius:6px;padding:5px 7px;cursor:pointer}
-.delete{background:#fff0f0;color:#b42318}
-.edit{background:#edf4ff;color:#1769c2}
-#crossMode{position:absolute;z-index:450;top:136px;left:50%;transform:translateX(-50%);border:0;border-radius:20px;background:#1769c2;color:white;padding:9px 15px;font-weight:700;box-shadow:0 2px 12px #17203320;cursor:pointer}
-#crossMode.active{background:#172033}
-.crosswalk{border:1px solid #17203355;cursor:pointer;box-shadow:0 1px 5px #0003}
-#status{font-size:12px;color:#667085;margin-top:8px;line-height:1.5}
- 
-/* 횡단보도 회전 미리보기 */
-#crossEditor{
-  height:180px;
-  margin:14px 0;
-  border:1px solid #dbe2ea;
-  border-radius:12px;
-  background:#f1f4f8;
-  position:relative;
-  overflow:hidden;
-  touch-action:none;
-}
-#crossPreview{
-  position:absolute;
-  left:50%;
-  top:50%;
-  width:130px;
-  height:34px;
-  transform:translate(-50%,-50%);
-  background:repeating-linear-gradient(
-    90deg,
-    #fff 0 9px,
-    transparent 9px 15px
-  );
-  border:1px solid #667085;
-  box-shadow:0 2px 5px #0002;
-  pointer-events:none;
-}
-#rotateHandle{
-  position:absolute;
-  width:30px;
-  height:30px;
-  border-radius:50%;
-  background:#1769c2;
-  border:3px solid white;
-  box-shadow:0 2px 7px #0004;
-  transform:translate(-50%,-50%);
-  left:50%;
-  top:20px;
-  cursor:grab;
-  touch-action:none;
-  z-index:2;
-}
-#rotateHandle:active{cursor:grabbing}
-#crossAngle{background:#fff}
-
-@media(min-width:700px){
- #bottom{left:50%;right:auto;transform:translateX(-50%);width:520px}
- .light{width:82px;height:82px}
-}
+html,body{height:100%;margin:0;overflow:hidden;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:var(--ink)}
+#app{max-width:430px;height:100vh;height:100dvh;margin:auto;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#fff}
+header{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 16px 8px}
+h1{margin:0;font-size:24px}
+button,input,select{font:inherit;font-size:16px;touch-action:manipulation}
+button{min-height:44px;min-width:44px;border:0;border-radius:10px;background:#edf1f6;color:var(--ink);font-weight:700;cursor:pointer}
+.primary{background:var(--blue);color:#fff}
+.danger{background:#fff0f0;color:#b42318}
+#wrap{flex:1;min-height:0;position:relative}
+#map{width:100%;height:100%;background:#e8edf2}
+.float{position:absolute;z-index:5;box-shadow:0 2px 10px #0003}
+#near{left:16px;top:12px;background:#fff;padding:0 14px}
+#cross{right:16px;top:12px;background:var(--blue);color:#fff;padding:0 14px}
+#cross.on{background:var(--ink)}
+#me{right:16px;bottom:12px;background:#fff;font-size:22px}
+#tip{position:absolute;z-index:5;left:16px;right:70px;bottom:14px;background:#ffffffee;border-radius:12px;padding:8px 12px;font-size:13px}
+footer{flex:none;margin:10px 16px calc(12px + env(safe-area-inset-bottom));border:3px solid var(--ink);border-radius:10px;display:flex;justify-content:space-evenly;align-items:center;padding:10px}
+.light{width:70px;height:70px;border-radius:50%;border:8px solid;background:#fff;padding:0;font-size:18px}
+#lr{border-color:var(--red)}#ly{border-color:var(--yellow);font-size:28px}#lg{border-color:var(--green)}
+#lr.on{background:var(--red);color:#fff}#lg.on{background:var(--green)}
+.sheet{display:none;position:absolute;z-index:20;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 30px #0004;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet.show{display:block}
+.sheet h2{margin:0 0 8px;font-size:20px}
+label{display:block;font-size:13px;font-weight:700;margin-top:10px}
+input,select{width:100%;min-width:0;min-height:44px;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
+.row{display:flex;gap:8px;margin-top:10px}
+.row>*{flex:1;min-width:0}
+.hint{font-size:13px;color:#667085;margin:6px 0;line-height:1.5}
+.badge{display:flex;align-items:center;gap:4px;min-width:64px;min-height:44px;justify-content:center;padding:0 10px;border:3px solid #fff;border-radius:22px;color:#fff;font-weight:800;box-shadow:0 2px 8px #0005;cursor:pointer;white-space:nowrap}
+.badge i{font-style:normal;display:inline-block}
+.zebra{border:1px solid #17203366;cursor:pointer}
+.walker{font-size:34px;pointer-events:none}
+.walker img{width:44px;image-rendering:pixelated}
+#dial{display:none;position:absolute;z-index:10;left:50%;top:50%;width:220px;height:220px;margin:-110px;border-radius:50%;border:3px dashed var(--blue);background:#ffffff55;touch-action:none}
+#arrow{position:absolute;left:50%;bottom:50%;width:8px;height:96px;margin-left:-4px;background:var(--blue);transform-origin:50% 100%}
+#arrow::before{content:"";position:absolute;left:-14px;top:-18px;border:18px solid transparent;border-top:0;border-bottom:28px solid var(--blue)}
+#done{display:none;left:16px;right:16px;bottom:12px;z-index:11}
 </style>
 </head>
-
 <body>
 <div id="app">
-<header>
- <h1>〈 지도 〉</h1>
- <button id="settings" aria-label="설정">⚙</button>
-</header>
+<header><h1>뚜벅</h1><button id="listBtn" aria-label="등록 목록">⚙</button></header>
 
-<div id="map"></div>
-<div id="mapTip">지도를 한 번 눌러 신호등 등록하기</div>
-<button id="crossMode">＋ 횡단보도 추가</button>
-
-<div id="bottom" aria-label="신호등 상태 표시">
- <button class="light red" title="빨간불" aria-label="빨간불"></button>
- <button class="light yellow" title="신호 정보 등록" aria-label="신호 정보 등록" id="yellowLight"></button>
- <button class="light green" title="초록불" aria-label="초록불"></button>
+<div id="wrap">
+  <div id="map"></div>
+  <button id="near" class="float">주변 300m</button>
+  <button id="cross" class="float">＋ 횡단보도</button>
+  <div id="tip">지도를 눌러 신호등 등록</div>
+  <button id="me" class="float" aria-label="내 위치">◎</button>
+  <div id="dial"><div id="arrow"></div></div>
+  <button id="done" class="float primary">이 방향으로 정하기</button>
 </div>
 
-<div id="settingsPanel">
- <strong>등록된 장소</strong>
- <div id="status">데이터를 불러오는 중입니다.</div>
- <div id="savedList"></div>
-</div>
+<footer>
+  <button class="light" id="lr" aria-label="빨간불 남은 시간"></button>
+  <button class="light" id="ly" aria-label="내 위치에 신호등 등록">＋</button>
+  <button class="light" id="lg" aria-label="초록불 남은 시간"></button>
+</footer>
 
-<div id="modalShade">
- <div class="modal">
-  <h2 id="modalTitle">신호등 등록하기</h2>
-  <div class="desc" id="modalDesc">지도에서 선택한 위치에 신호등 정보를 등록합니다.</div>
+<section class="sheet" id="card">
+  <h2 id="cardName"></h2>
+  <div id="cardText"></div>
+  <div class="row"><button id="edit" class="primary">수정하기</button><button id="del" class="danger">삭제하기</button><button id="cardClose">닫기</button></div>
+</section>
 
-  <form id="lightForm">
-   <label for="lightName">신호등 이름 또는 위치</label>
-   <input id="lightName" placeholder="예: 학교 앞 횡단보도" required maxlength="100">
+<section class="sheet" id="list"></section>
 
-   <div class="grid">
-    <div><label for="red">빨간불(초)</label><input id="red" type="number" min="1" max="600" value="60" required></div>
-    <div><label for="green">초록불(초)</label><input id="green" type="number" min="1" max="600" value="30" required></div>
-   </div>
+<form class="sheet" id="form">
+  <h2 id="title"></h2>
+  <label>이름<input id="name" maxlength="100" required placeholder="예: 학교 앞 횡단보도"></label>
 
-   <label for="phase">기준 시각에 막 시작된 신호</label>
-   <select id="phase">
-    <option value="red">빨간불</option>
-    <option value="green">초록불</option>
-   </select>
+  <div id="lightFields">
+    <p class="hint">신호가 바뀌는 순간에 아래 버튼을 누르세요. 세 번 누르면 두 시간이 모두 계산돼요. 직접 고쳐도 돼요.</p>
+    <div class="row"><button type="button" id="toGreen">🟢 초록불로 바뀜</button><button type="button" id="toRed">🔴 빨간불로 바뀜</button></div>
+    <p class="hint" id="rec"></p>
+    <div class="row">
+      <label>빨간불(초)<input id="red" type="number" min="1" max="600"></label>
+      <label>초록불(초)<input id="green" type="number" min="1" max="600"></label>
+    </div>
+    <label>기준 시각에 시작한 신호<select id="phase"><option value="green">초록불</option><option value="red">빨간불</option></select></label>
+    <label>기준 시각<input id="ref" type="datetime-local" step="1"></label>
+  </div>
 
-   <label for="reference">기준 시각</label>
-   <input id="reference" type="datetime-local" step="1" required>
+  <div id="crossFields">
+    <div class="row">
+      <label>가로<input id="w" type="number" min="20" max="300"></label>
+      <label>세로<input id="h" type="number" min="10" max="150"></label>
+    </div>
+    <div class="row">
+      <label>줄 간격<input id="gap" type="number" min="2" max="30"></label>
+      <label>줄 색상<input id="color" type="color"></label>
+    </div>
+  </div>
 
-   <div class="desc" style="margin:10px 0 0">기준 시각은 해당 신호가 막 시작된 순간이어야 합니다. 계산 결과는 예상 시간이며 실제 신호와 다를 수 있습니다.</div>
-   <div class="btns">
-    <button type="button" class="cancel" id="close">취소</button>
-    <button type="submit" class="primary">등록하기</button>
-   </div>
-  </form>
-
-  <form id="crossForm" style="display:none">
-   <label for="crossName">횡단보도 이름</label>
-   <input id="crossName" placeholder="예: 학교 앞 횡단보도" required maxlength="100">
-
-   <div class="grid">
-    <div><label for="crossWidth">가로 길이(px)</label><input id="crossWidth" type="number" min="20" max="300" value="90" required></div>
-    <div><label for="crossHeight">세로 길이(px)</label><input id="crossHeight" type="number" min="10" max="150" value="30" required></div>
-   </div>
-
-   
-<div id="crossEditor">
-  <div id="crossPreview"></div>
-  <div id="rotateHandle" title="드래그해서 회전"></div>
-</div>
-<div class="desc" style="text-align:center">
-  파란색 손잡이를 움직여 횡단보도 방향을 맞춰 주세요.
-</div>
-   
-   <div class="grid">
-    <div><label for="crossAngle">회전 각도(도)</label><input id="crossAngle" type="number" min="-180" max="180" value="0" required></div>
-    <div><label for="crossGap">줄무늬 간격(px)</label><input id="crossGap" type="number" min="2" max="30" value="7" required></div>
-   </div>
-
-   <label for="crossColor">줄무늬 색상</label>
-   <input id="crossColor" type="color" value="#ffffff">
-
-   <div class="desc" style="margin-top:10px">지도 위에 표시되는 횡단보도의 모양을 조정할 수 있습니다. 실제 도로의 크기와 일치하는 측량값은 아닙니다.</div>
-
-   <div class="btns">
-    <button type="button" class="cancel" id="crossClose">취소</button>
-    <button type="submit" class="primary" id="crossSave">등록하기</button>
-   </div>
-  </form>
- </div>
-</div>
+  <div class="row"><button type="button" id="aim"></button></div>
+  <div class="row">
+    <button type="button" id="cancel">취소</button>
+    <button type="button" id="crossDel" class="danger">삭제</button>
+    <button class="primary" id="save">저장</button>
+  </div>
+</form>
 </div>
 
 <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=125fb6c874152ba7769d5e6e91f9d551"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://tqkqiinhwjlwflemaruw.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ggaMocIzkYB6gfLqrHfx0Q_v_z4EXQv";
-
 const $ = id => document.getElementById(id);
-const modal = $('modalShade');
+const RADIUS = 300;
+let db, map, me = null, meMark, circle;
+let lights = [], crosses = [], overlays = [], badges = [];
+let nearOnly = true, crossMode = false, selected = null, followed = false, snapshot = '';
+let form = {}, rec = null, angle = 0;
 
-let db = null;
-let map = null;
-let chosen = null;
-let crossMode = false;
-let editingLight = null;
-let editingCross = null;
-let markers = {};
-let crossOverlays = {};
-let lights = [];
-let crosses = [];
+const LL = p => new kakao.maps.LatLng(p.lat, p.lng);
+const local = t => new Date(t - new Date(t).getTimezoneOffset()*60000).toISOString().slice(0,19);
 
-function localNow(){
- const d = new Date();
- const p = n => String(n).padStart(2,'0');
- return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+function distance(a,b){
+  const r = Math.PI/180;
+  const x = (b.lng-a.lng)*r*Math.cos((a.lat+b.lat)*r/2), y = (b.lat-a.lat)*r;
+  return Math.hypot(x,y)*6371000;
 }
-
-$('reference').value = localNow();
-
-function showMessage(message){
- $('status').textContent = message;
-}
-
 function estimate(s){
- const red = Number(s.red_seconds);
- const green = Number(s.green_seconds);
- const cycle = red + green;
- const start = new Date(s.phase_started_at).getTime();
- if(!Number.isFinite(start) || cycle <= 0){
-  return {redPhase:true,remaining:0};
- }
- const elapsed = ((Date.now()-start)/1000 % cycle + cycle) % cycle;
- let position;
- if(s.start_phase === 'red'){
-  position = elapsed;
- }else{
-  position = (elapsed + red) % cycle;
- }
- const redPhase = position < red;
- const remaining = redPhase ? red-position : cycle-position;
- return {redPhase,remaining:Math.max(0,Math.ceil(remaining))};
+  const R = s.red_seconds, cycle = R + s.green_seconds;
+  let t = (Date.now() - Date.parse(s.phase_started_at))/1000;
+  if(s.start_phase === 'green') t += R;
+  t = (t % cycle + cycle) % cycle;
+  return {red: t < R, left: Math.ceil(t < R ? R-t : cycle-t)};
+}
+function sheet(id){
+  ['card','list','form'].forEach(s => $(s).classList.toggle('show', s === id));
+}
+function zebra(el,c){
+  const s = Math.max(2, Math.floor(c.width_px/12));
+  el.style.cssText = `width:${c.width_px}px;height:${c.height_px}px;transform:rotate(${c.angle_deg}deg);background:repeating-linear-gradient(90deg,${c.stripe_color} 0 ${s}px,#667085 ${s}px ${s+c.stripe_gap}px)`;
+}
+function overlay(pos, el, extra={}){
+  const o = new kakao.maps.CustomOverlay({position:LL(pos), content:el, map, clickable:true, ...extra});
+  overlays.push(o);
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g, c => ({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
-
-function openModal(type, position, item=null){
- chosen = position || null;
- editingLight = type === 'light' && item ? item.id : null;
- editingCross = type === 'cross' && item ? item.id : null;
-
- $('lightForm').style.display = type === 'light' ? 'block' : 'none';
- $('crossForm').style.display = type === 'cross' ? 'block' : 'none';
- $('modalTitle').textContent = type === 'light'
-  ? (item ? '신호등 수정하기' : '신호등 등록하기')
-  : (item ? '횡단보도 디자인 수정하기' : '횡단보도 등록하기');
- $('modalDesc').textContent = type === 'light'
-  ? '선택한 위치의 신호등 정보를 입력합니다.'
-  : '선택한 위치에 횡단보도를 표시하고 모양을 설정합니다.';
-
- if(type === 'light'){
-  $('lightName').value = item ? item.name : '';
-  $('red').value = item ? item.red_seconds : 60;
-  $('green').value = item ? item.green_seconds : 30;
-  $('phase').value = item ? item.start_phase : 'red';
-  $('reference').value = item
-   ? localDateTime(item.phase_started_at)
-   : localNow();
- }else{
-  $('crossName').value = item ? item.name : '';
-  $('crossWidth').value = item ? item.width_px : 90;
-  $('crossHeight').value = item ? item.height_px : 30;
-  $('crossAngle').value = item ? item.angle_deg : 0;
-  $('crossGap').value = item ? item.stripe_gap : 7;
-  $('crossColor').value = item ? item.stripe_color : '#ffffff';
-  updateCrossPreview();
- }
- modal.classList.add('show');
-}
-
-function localDateTime(value){
- const d = new Date(value);
- const p = n => String(n).padStart(2,'0');
- return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-}
-
-function updateCrossPreview(){
- const angle = Number($('crossAngle').value) || 0;
- const width = Number($('crossWidth').value) || 90;
- const height = Number($('crossHeight').value) || 30;
- const gap = Number($('crossGap').value) || 7;
- const color = $('crossColor').value;
-
- const preview = $('crossPreview');
- preview.style.width = Math.min(250,Math.max(40,width)) + 'px';
- preview.style.height = Math.min(100,Math.max(15,height)) + 'px';
- const stripe = Math.max(2,Math.floor(width/12));
-
- preview.style.background =
-  `repeating-linear-gradient(90deg,${color} 0 ${stripe}px,transparent ${stripe}px ${stripe+gap}px)`;
-
- preview.style.transform =
-  `translate(-50%,-50%) rotate(${angle}deg)`;
-
- const handle = $('rotateHandle');
- const stage = $('crossEditor');
- const radius = 65;
- const rad = angle * Math.PI / 180;
-
- handle.style.left = (stage.clientWidth/2 + Math.sin(rad)*radius) + 'px';
- handle.style.top = (stage.clientHeight/2 - Math.cos(rad)*radius) + 'px';
-}
-
-let rotatingCross = false;
-
-$('rotateHandle').addEventListener('pointerdown',e=>{
- rotatingCross = true;
- $('rotateHandle').setPointerCapture(e.pointerId);
- e.preventDefault();
-});
-
-$('rotateHandle').addEventListener('pointermove',e=>{
- if(!rotatingCross) return;
-
- const rect = $('crossEditor').getBoundingClientRect();
- const cx = rect.left + rect.width/2;
- const cy = rect.top + rect.height/2;
-
- let angle = Math.atan2(e.clientX-cx,cy-e.clientY)*180/Math.PI;
- angle = Math.round(angle);
-
- $('crossAngle').value = Math.max(-180,Math.min(180,angle));
- updateCrossPreview();
-});
-
-$('rotateHandle').addEventListener('pointerup',()=>{
- rotatingCross = false;
-});
-
-$('rotateHandle').addEventListener('pointercancel',()=>{
- rotatingCross = false;
-});
-
-['crossAngle','crossWidth','crossHeight','crossGap','crossColor']
-.forEach(id=>{
- $(id).addEventListener('input',updateCrossPreview);
-});
-
-function closeModal(){
- modal.classList.remove('show');
- editingLight = null;
- editingCross = null;
-}
-
-$('close').onclick = closeModal;
-$('crossClose').onclick = closeModal;
-modal.addEventListener('click',e=>{
- if(e.target === modal) closeModal();
-});
-
-$('settings').onclick = () => $('settingsPanel').classList.toggle('show');
-
-$('crossMode').onclick = () => {
- crossMode = !crossMode;
- $('crossMode').classList.toggle('active',crossMode);
- $('crossMode').textContent = crossMode ? '횡단보도 추가 모드 종료' : '＋ 횡단보도 추가';
- $('mapTip').textContent = crossMode
-  ? '지도에서 횡단보도를 놓을 위치를 눌러 주세요'
-  : '지도를 한 번 눌러 신호등 등록하기';
-};
-
-$('yellowLight').onclick = () => {
- if(!chosen){
-  alert('먼저 지도에서 신호등 위치를 눌러 주세요.');
-  return;
- }
- openModal('light',chosen);
-};
-
-function drawLights(){
- Object.values(markers).forEach(m=>m.setMap(null));
- markers = {};
-
- lights.forEach(s=>{
-  const marker = new kakao.maps.Marker({
-   position:new kakao.maps.LatLng(s.lat,s.lng),
-   map
+function draw(){
+  overlays.forEach(o => o.setMap(null));
+  overlays = []; badges = [];
+  crosses.forEach(c => {
+    const el = document.createElement('div');
+    zebra(el,c); el.className = 'zebra';
+    el.onclick = () => openForm('cross', c, c);
+    overlay(c, el);
   });
-  markers[s.id] = marker;
-
-  const x = estimate(s);
-  const content = `<div style="padding:9px 12px;font-size:13px;white-space:nowrap">
-   <b>${escapeHTML(s.name)}</b><br>
-   ${x.redPhase ? '초록불까지' : '초록불 진행 중'} ${x.remaining}초<br>
-   <small>계산 예상값</small>
-  </div>`;
-
-  const info = new kakao.maps.InfoWindow({content});
-  marker._info = info;
-  kakao.maps.event.addListener(marker,'click',()=>{
-   info.open(map,marker);
+  lights.filter(s => !nearOnly || !me || distance(me,s) <= RADIUS).forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'badge';
+    el.onclick = () => select(s);
+    if(s.direction != null){
+      const i = document.createElement('i');
+      i.textContent = '↑';
+      i.style.transform = `rotate(${s.direction}deg)`;
+      el.append(i);
+    }
+    const text = document.createElement('span');
+    el.append(text);
+    badges.push({s, el, text});
+    overlay(s, el, {zIndex:3});
   });
- });
+  tick();
 }
 
-function drawCrosses(){
- Object.values(crossOverlays).forEach(o=>o.setMap(null));
- crossOverlays = {};
-
- crosses.forEach(s=>{
-  const element = document.createElement('div');
-  element.className = 'crosswalk';
-  element.title = s.name;
-  element.style.width = `${s.width_px}px`;
-  element.style.height = `${s.height_px}px`;
-  element.style.transform = `rotate(${s.angle_deg}deg)`;
-  element.style.background = `repeating-linear-gradient(90deg, ${s.stripe_color} 0 ${Math.max(2,Math.floor(s.width_px/12))}px, transparent ${Math.max(2,Math.floor(s.width_px/12))}px ${Math.max(2,Math.floor(s.width_px/12)+s.stripe_gap)}px)`;
-
-  const overlay = new kakao.maps.CustomOverlay({
-   position:new kakao.maps.LatLng(s.lat,s.lng),
-   content:element,
-   yAnchor:0.5,
-   xAnchor:0.5,
-   zIndex:10,
-   clickable:true
+function tick(){
+  badges.forEach(({s,el,text}) => {
+    const x = estimate(s);
+    el.style.background = x.red ? '#d91414' : '#078a22';
+    text.textContent = x.left + '초';
   });
-
-  overlay.setMap(map);
-  crossOverlays[s.id] = overlay;
-
-  element.addEventListener('click',e=>{
-   e.stopPropagation();
-   openModal('cross',{lat:s.lat,lng:s.lng},s);
-  });
- });
-}
-
-function renderList(){
- const box = $('savedList');
- box.innerHTML = '';
-
- function addRow(name,type,item){
-  const row = document.createElement('div');
-  row.className = 'saved';
-
-  const title = document.createElement('span');
-  title.textContent = (type === 'light' ? '🚦 ' : '▤ ') + name;
-
-  const actions = document.createElement('div');
-  actions.className = 'savedActions';
-
-  const edit = document.createElement('button');
-  edit.className = 'edit';
-  edit.textContent = '수정';
-  edit.onclick = ()=>openModal(type,{lat:Number(item.lat),lng:Number(item.lng)},item);
-
-  const del = document.createElement('button');
-  del.className = 'delete';
-  del.textContent = '삭제';
-  del.onclick = async ()=>{
-   if(!confirm(`'${name}'을(를) 삭제할까요?`)) return;
-   const table = type === 'light' ? 'traffic_lights' : 'crosswalks';
-   const {error} = await db.from(table).delete().eq('id',item.id);
-   if(error){alert('삭제 실패: '+error.message);return;}
-   await loadData();
-  };
-
-  actions.append(edit,del);
-  row.append(title,actions);
-  box.append(row);
- }
-
- lights.forEach(s=>addRow(s.name,'light',s));
- crosses.forEach(s=>addRow(s.name,'cross',s));
-
- if(!box.children.length){
-  box.textContent = '등록된 신호등과 횡단보도가 없습니다.';
- }
-}
-
-async function loadData(){
- if(!db) return;
- showMessage('데이터를 불러오는 중입니다.');
-
- const [lightResult,crossResult] = await Promise.all([
-  db.from('traffic_lights').select('*').order('created_at',{ascending:true}),
-  db.from('crosswalks').select('*').order('created_at',{ascending:true})
- ]);
-
- if(lightResult.error || crossResult.error){
-  showMessage('데이터를 불러오지 못했습니다. Supabase URL, 키와 RLS 정책을 확인해 주세요.');
-  console.error(lightResult.error,crossResult.error);
-  return;
- }
-
- lights = lightResult.data || [];
- crosses = crossResult.data || [];
-
- drawLights();
- drawCrosses();
- renderList();
- showMessage(`신호등 ${lights.length}개 · 횡단보도 ${crosses.length}개`);
-}
-
-$('lightForm').onsubmit = async e=>{
- e.preventDefault();
- if(!chosen || !db) return;
-
- const payload = {
-  name:$('lightName').value.trim(),
-  lat:chosen.lat,
-  lng:chosen.lng,
-  red_seconds:Number($('red').value),
-  green_seconds:Number($('green').value),
-  start_phase:$('phase').value,
-  phase_started_at:new Date($('reference').value).toISOString()
- };
-
- if(!payload.name || payload.red_seconds<1 || payload.green_seconds<1){
-  alert('입력값을 확인해 주세요.');
-  return;
- }
-
- let result;
- if(editingLight){
-  result = await db.from('traffic_lights').update(payload).eq('id',editingLight);
- }else{
-  result = await db.from('traffic_lights').insert(payload);
- }
-
- if(result.error){
-  alert('저장에 실패했습니다: '+result.error.message);
-  return;
- }
-
- closeModal();
- chosen = null;
- await loadData();
-};
-
-$('crossForm').onsubmit = async e=>{
- e.preventDefault();
- if(!chosen || !db) return;
-
- const payload = {
-  name:$('crossName').value.trim(),
-  lat:chosen.lat,
-  lng:chosen.lng,
-  width_px:Number($('crossWidth').value),
-  height_px:Number($('crossHeight').value),
-  angle_deg:Number($('crossAngle').value),
-  stripe_gap:Number($('crossGap').value),
-  stripe_color:$('crossColor').value
- };
-
- if(!payload.name || payload.width_px<20 || payload.height_px<10 || payload.stripe_gap<2){
-  alert('입력값을 확인해 주세요.');
-  return;
- }
-
- let result;
- if(editingCross){
-  result = await db.from('crosswalks').update(payload).eq('id',editingCross);
- }else{
-  result = await db.from('crosswalks').insert(payload);
- }
-
- if(result.error){
-  alert('저장에 실패했습니다: '+result.error.message);
-  return;
- }
-
- closeModal();
- chosen = null;
- crossMode = false;
- $('crossMode').classList.remove('active');
- $('crossMode').textContent = '＋ 횡단보도 추가';
- $('mapTip').textContent = '지도를 한 번 눌러 신호등 등록하기';
- await loadData();
-};
-
-function init(){
- if(!window.kakao || !kakao.maps){
-  alert('카카오 지도 SDK를 불러오지 못했습니다. JavaScript 키와 등록 도메인을 확인해 주세요.');
-  return;
- }
-
- if(SUPABASE_URL.startsWith('YOUR_') || SUPABASE_KEY.startsWith('YOUR_')){
-  alert('index.html에서 Supabase URL과 공개 키를 입력해 주세요.');
-  return;
- }
-
- db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
- const mapContainer = $('map');
- map = new kakao.maps.Map(mapContainer,{
-  center:new kakao.maps.LatLng(35.566,126.871),
-  level:4
- });
-
- map.setDraggable(true);
- map.setZoomable(true);
-
- kakao.maps.event.addListener(map,'click',e=>{
-  const point = {
-   lat:e.latLng.getLat(),
-   lng:e.latLng.getLng()
-  };
-  if(crossMode){
-   openModal('cross',point);
-  }else{
-   openModal('light',point);
+  // 하단 신호등: 선택한 신호등, 없으면 가장 가까운 신호등
+  const s = selected || (me && badges.map(b => b.s).sort((a,b) => distance(me,a)-distance(me,b))[0]);
+  const x = s && estimate(s);
+  $('lr').className = 'light' + (x && x.red ? ' on' : '');
+  $('lg').className = 'light' + (x && !x.red ? ' on' : '');
+  $('lr').textContent = x && x.red ? x.left+'초' : '';
+  $('lg').textContent = x && !x.red ? x.left+'초' : '';
+  if(selected){
+    $('cardText').textContent = `${x.red ? '초록불까지' : '초록불 끝까지'} ${x.left}초 (계산 예상값)`;
   }
- });
-
- loadData();
- setInterval(loadData, 15000);
- 
- setInterval(()=>{
-  Object.values(markers).forEach(marker=>{
-   const s = lights.find(v=>v.id===marker._ttubukId);
-   if(!s) return;
-   const x = estimate(s);
-   if(marker._info){
-    marker._info.setContent(`<div style="padding:9px 12px;font-size:13px;white-space:nowrap">
-     <b>${escapeHTML(s.name)}</b><br>
-     ${x.redPhase?'초록불까지':'초록불 진행 중'} ${x.remaining}초<br>
-     <small>계산 예상값</small>
-    </div>`);
-   }
-  });
- },1000);
 }
 
-const originalDrawLights = drawLights;
-drawLights = function(){
- originalDrawLights();
- Object.entries(markers).forEach(([id,marker])=>{
-  marker._ttubukId = id;
- });
+function select(s){
+  selected = s;
+  $('cardName').textContent = s.name;
+  sheet('card');
+  tick();
+}
+
+async function load(){
+  const [a,b] = await Promise.all([
+    db.from('traffic_lights').select('*').order('created_at'),
+    db.from('crosswalks').select('*').order('created_at')
+  ]);
+  if(a.error || b.error){ $('tip').textContent = '데이터를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'; return; }
+  const now = JSON.stringify([a.data,b.data]);
+  if(now === snapshot) return;
+  snapshot = now; lights = a.data; crosses = b.data;
+  if(selected) selected = lights.find(s => s.id === selected.id) || null;
+  draw();
+}
+
+async function remove(table, item){
+  if(!confirm(`'${item.name}'을(를) 삭제할까요?`)) return;
+  const {error} = await db.from(table).delete().eq('id', item.id);
+  if(error) return alert('삭제 실패: ' + error.message);
+  selected = null; sheet(); await load();
+}
+
+function setAngle(a){
+  angle = a;
+  $('arrow').style.transform = `rotate(${a}deg)`;
+  $('aim').textContent = form.type === 'light'
+    ? (a == null ? '🧭 지도에서 건너는 방향 맞추기' : `🧭 방향 ${a}° (다시 맞추기)`)
+    : `🧭 지도에서 횡단보도 돌리기 (${a || 0}°)`;
+}
+
+function openForm(type, pos, item){
+  form = {type, pos:{lat:pos.lat, lng:pos.lng}, item};
+  rec = null;
+  const light = type === 'light';
+  $('form').reset();
+  $('title').textContent = (light ? '신호등 ' : '횡단보도 ') + (item ? '수정' : '등록');
+  $('lightFields').hidden = !light;
+  $('crossFields').hidden = light;
+  $('crossDel').hidden = light || !item;
+  $('red').required = $('green').required = $('ref').required = light;
+  $('rec').textContent = '';
+  $('name').value = item?.name || '';
+  if(light){
+    $('red').value = item?.red_seconds || '';
+    $('green').value = item?.green_seconds || '';
+    $('phase').value = item?.start_phase || 'green';
+    $('ref').value = item ? local(Date.parse(item.phase_started_at)) : '';
+    setAngle(item?.direction ?? null);
+  }else{
+    $('w').value = item?.width_px || 90;
+    $('h').value = item?.height_px || 30;
+    $('gap').value = item?.stripe_gap || 7;
+    $('color').value = item?.stripe_color || '#ffffff';
+    setAngle(item?.angle_deg || 0);
+  }
+  sheet('form');
+}
+
+function record(color){
+  const now = Date.now();
+  if(rec && rec.color !== color){
+    $(rec.color).value = Math.max(1, Math.round((now - rec.time)/1000));
+  }
+  rec = {color, time:now};
+  $('phase').value = color;
+  $('ref').value = local(now);
+  $('rec').textContent = `${color === 'green' ? '초록불' : '빨간불'} 시작 기록! 다음에 바뀔 때 다른 버튼을 누르세요.`;
+}
+
+function aiming(on){
+  $('form').classList.toggle('show', !on);
+  $('dial').style.display = $('done').style.display = on ? 'block' : 'none';
+  map.setDraggable(!on);
+  map.setZoomable(!on);
+  if(on){
+    map.setCenter(LL(form.pos));
+    setAngle(angle || 0);
+  }
+}
+function turn(e){
+  const r = $('dial').getBoundingClientRect();
+  const a = Math.atan2(e.clientX - r.left - r.width/2, r.top + r.height/2 - e.clientY)*180/Math.PI;
+  setAngle((Math.round(a) + 360) % 360);
+}
+$('dial').onpointerdown = e => { $('dial').setPointerCapture(e.pointerId); turn(e); };
+$('dial').onpointermove = e => { if($('dial').hasPointerCapture(e.pointerId)) turn(e); };
+$('aim').onclick = () => aiming(true);
+$('done').onclick = () => aiming(false);
+$('toGreen').onclick = () => record('green');
+$('toRed').onclick = () => record('red');
+$('cancel').onclick = $('cardClose').onclick = () => { selected = null; sheet(); };
+$('edit').onclick = () => openForm('light', selected, selected);
+$('del').onclick = () => remove('traffic_lights', selected);
+$('crossDel').onclick = () => remove('crosswalks', form.item);
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const {type, pos, item} = form;
+  const light = type === 'light';
+  const table = light ? 'traffic_lights' : 'crosswalks';
+  const data = {name:$('name').value.trim(), ...pos, ...(light ? {
+    red_seconds:+$('red').value, green_seconds:+$('green').value,
+    start_phase:$('phase').value, phase_started_at:new Date($('ref').value).toISOString(),
+    direction:angle
+  } : {
+    width_px:+$('w').value, height_px:+$('h').value, stripe_gap:+$('gap').value,
+    stripe_color:$('color').value, angle_deg:angle
+  })};
+  $('save').disabled = true;
+  const {error} = item ? await db.from(table).update(data).eq('id', item.id)
+                       : await db.from(table).insert(data);
+  $('save').disabled = false;
+  if(error) return alert('저장 실패: ' + error.message);
+  selected = null; sheet(); await load();
+  if(light && nearOnly && me && distance(me,pos) > RADIUS) alert('저장했어요. 300m 밖이라 "전체 보기"에서 보여요.');
 };
 
-if(window.kakao && kakao.maps){
- init();
+$('near').onclick = () => {
+  nearOnly = !nearOnly;
+  $('near').textContent = nearOnly ? '주변 300m' : '전체 보기';
+  selected = null; sheet(); draw();
+};
+$('cross').onclick = () => {
+  crossMode = !crossMode;
+  $('cross').classList.toggle('on', crossMode);
+  $('tip').textContent = crossMode ? '지도를 눌러 횡단보도 놓기' : '지도를 눌러 신호등 등록';
+};
+$('me').onclick = () => me ? map.panTo(LL(me)) : alert('위치 권한을 허용하고 잠시 기다려 주세요.');
+$('ly').onclick = () => me ? openForm('light', me) : alert('내 위치를 아직 몰라요. 지도를 눌러 등록해 주세요.');
+
+$('listBtn').onclick = () => {
+  if($('list').classList.contains('show')) return sheet();
+  const box = $('list');
+  box.innerHTML = '<h2>등록 목록</h2>';
+  const add = (text, run) => {
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.style.cssText = 'display:block;width:100%;margin-top:8px';
+    b.onclick = run;
+    box.append(b);
+  };
+  lights.forEach(s => add('🚦 ' + s.name, () => { map.setCenter(LL(s)); select(s); }));
+  crosses.forEach(c => add('▤ ' + c.name, () => { map.setCenter(LL(c)); openForm('cross', c, c); }));
+  add('닫기', () => sheet());
+  sheet('list');
+};
+
+function located({coords}){
+  me = {lat:coords.latitude, lng:coords.longitude};
+  if(!meMark){
+    const el = document.createElement('div');
+    el.className = 'walker';
+    const img = new Image();
+    img.alt = '내 위치';
+    img.onerror = () => el.textContent = '🚶';   // ttubeogi.png가 없을 때
+    img.src = 'ttubeogi.png';
+    el.append(img);
+    meMark = new kakao.maps.CustomOverlay({position:LL(me), content:el, map, zIndex:2});
+    circle = new kakao.maps.Circle({map, center:LL(me), radius:RADIUS, strokeWeight:1, strokeColor:'#1769c2', fillColor:'#1769c2', fillOpacity:.07});
+  }
+  const moved = !circle.last || distance(circle.last, me) > 10;
+  meMark.setPosition(LL(me));
+  circle.setPosition(LL(me));
+  if(!followed){ followed = true; map.setCenter(LL(me)); }
+  if(moved){ circle.last = me; draw(); }
+}
+
+if(!window.kakao || !window.supabase){
+  $('tip').textContent = '지도를 불러오지 못했어요. 인터넷과 카카오 도메인 등록을 확인해 주세요.';
 }else{
- alert('카카오 지도 SDK를 불러오지 못했습니다. 키와 도메인 설정을 확인해 주세요.');
+  db = supabase.createClient('https://tqkqiinhwjlwflemaruw.supabase.co','sb_publishable_ggaMocIzkYB6gfLqrHfx0Q_v_z4EXQv');
+  map = new kakao.maps.Map($('map'), {center:new kakao.maps.LatLng(35.566,126.871), level:3});
+  kakao.maps.event.addListener(map, 'click', e => {
+    if($('dial').style.display === 'block') return;
+    if(document.querySelector('.sheet.show')){ selected = null; if(!$('form').classList.contains('show')) sheet(); return; }
+    openForm(crossMode ? 'cross' : 'light', {lat:e.latLng.getLat(), lng:e.latLng.getLng()});
+  });
+  navigator.geolocation?.watchPosition(located,
+    () => $('tip').textContent = '위치를 알 수 없어 전체를 보여줘요. 지도를 눌러 등록',
+    {enableHighAccuracy:true});
+  load();
+  setInterval(load, 15000);
+  setInterval(tick, 1000);
+  addEventListener('resize', () => map.relayout());
 }
 </script>
 </body>
